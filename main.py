@@ -21,8 +21,13 @@ def main() -> None:
     assert "\n" not in text, "entry must be a single line"
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(text + "\n")
+    # Verify the write round-trips: a partial write must fail loudly
+    # at grade time instead of silently submitting a broken entry.
+    with open(path, encoding="utf-8") as f:
+        assert f.read() == text + "\n", "entry.txt does not match the entry"
     print(text)
 
 
